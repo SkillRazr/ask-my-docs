@@ -183,7 +183,15 @@ export function runAgent(input: AgentInput): Promise<AgentResult> {
             }
             seenCalls.add(signature);
 
-            conversation.push(...calls);
+            conversation.push(
+              ...calls.map((c) => ({
+                type: "function_call" as const,
+                call_id: c.call_id,
+                name: c.name,
+                arguments: c.arguments,
+                ...(c.id ? { id: c.id } : {}),
+              }))
+            );
             for (const call of calls) {
               emit({
                 type: "tool_call",

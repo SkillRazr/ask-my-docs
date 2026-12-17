@@ -86,6 +86,7 @@ export async function compactHistory(conversationId: string) {
     `SELECT summary, summarized_up_to FROM conversations WHERE id = $1`,
     [conversationId]
   );
+  if (conversation.length === 0) return;
   const { rows: unsummarized } = await pool.query(
     `SELECT id, role, content FROM messages
      WHERE conversation_id = $1 AND id > $2

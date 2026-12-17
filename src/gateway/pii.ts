@@ -19,9 +19,9 @@ const PATTERNS: {
   },
   { kind: "email", pattern: /\b[\w.+-]+@[\w-]+(?:\.[\w-]+)+\b/g },
   { kind: "card", pattern: /\b(?:\d[ -]?){12,18}\d\b/g, check: luhn },
+  { kind: "phone", pattern: /(?:(?<!\d)\+91[ -]?|\b)[6-9]\d{4}[ -]?\d{5}\b/g },
   { kind: "aadhaar", pattern: /\b[2-9]\d{3}[ -]?\d{4}[ -]?\d{4}\b/g },
   { kind: "pan", pattern: /\b[A-Z]{5}\d{4}[A-Z]\b/g },
-  { kind: "phone", pattern: /(?:\+91[ -]?)?\b[6-9]\d{4}[ -]?\d{5}\b/g },
 ];
 
 export const SECRET_KINDS = new Set(["private_key", "api_key"]);

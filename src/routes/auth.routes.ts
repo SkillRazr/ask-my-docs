@@ -56,6 +56,10 @@ authRouter.get("/auth/config", (_req, res) => {
 });
 
 authRouter.get("/auth/google", (_req, res) => {
+  if (!googleEnabled()) {
+    res.status(404).json({ error: "Google sign-in isn't configured." });
+    return;
+  }
   const { url, flow } = startSignIn();
   res.cookie(SIGN_IN_COOKIE, JSON.stringify(flow), cookieOptions(10 * 60_000));
   res.redirect(url);

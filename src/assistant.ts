@@ -52,7 +52,15 @@ await withTenant(tenantId, async () => {
       return;
     }
 
-    input.push(...calls); // the model's tool calls go back into the conversation
+    input.push(
+      ...calls.map((c) => ({
+        type: "function_call" as const,
+        call_id: c.call_id,
+        name: c.name,
+        arguments: c.arguments,
+        ...(c.id ? { id: c.id } : {}),
+      }))
+    ); // the model's tool calls go back into the conversation
     for (const call of calls) {
       console.log(`-> ${call.name}(${call.arguments})`);
       let output: string;

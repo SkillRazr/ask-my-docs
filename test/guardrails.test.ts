@@ -9,11 +9,14 @@ import { looksLikeInjection } from "../src/gateway/injection";
 
 test("redacts personal data and says which kinds it found", () => {
   const { text, found } = redact(
-    "My PAN is ABCDE1234F and my phone is 9876543210."
+    "My PAN is ABCDE1234F and my phone is +919876543210."
   );
   assert.ok(!text.includes("ABCDE1234F"));
   assert.ok(!text.includes("9876543210"));
+  assert.ok(!text.includes("+91"));
   assert.deepEqual(found.sort(), ["pan", "phone"]);
+  assert.deepEqual(redact("Aadhaar 9123 4567 8901").found, ["aadhaar"]);
+  assert.deepEqual(redact("Aadhaar 912345678901").found, ["aadhaar"]);
 });
 
 test("leaves ordinary questions alone", () => {

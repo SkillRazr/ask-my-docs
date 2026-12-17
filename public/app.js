@@ -80,6 +80,15 @@ async function post(path, body, signal) {
   return response;
 }
 
+function parseJson(text) {
+  try {
+    const parsed = JSON.parse(text || "{}");
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
 // ---- One message on the screen ----
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -142,7 +151,7 @@ function addAnswer() {
     // The agent wants to change something. Nothing happens until the user decides.
     approval({ actionId, tool, args }) {
       const card = el("div", "approval");
-      const { title } = JSON.parse(args || "{}");
+      const { title } = parseJson(args);
       card.append(
         el(
           "p",
@@ -161,13 +170,17 @@ function addAnswer() {
             approve,
           });
           const result = await response.json();
+          const toolError =
+            result.status === "approved" ? parseJson(result.result).error : null;
           card.replaceChildren(
             el(
               "p",
-              "note info",
-              result.status === "approved"
-                ? "Approved. The document will be searchable once it's indexed."
-                : `Not done (${result.status}).`
+              toolError ? "note error" : "note info",
+              toolError
+                ? toolError
+                : result.status === "approved"
+                  ? "Approved. The document will be searchable once it's indexed."
+                  : `Not done (${result.status}).`
             )
           );
         } catch (error) {
@@ -304,7 +317,7 @@ async function agentAnswer(message, view, signal) {
   const running = new Map(); // tool name -> its steps still running, oldest first
   for await (const { type, data } of readEvents(response)) {
     if (type === "tool_call") {
-      const args = JSON.parse(data.args || "{}");
+      const args = parseJson(data.args);
       const detail = Object.values(args).find((v) => typeof v === "string");
       const step = view.addStep(STEP_LABELS[data.tool] ?? data.tool, detail);
       running.set(data.tool, [...(running.get(data.tool) ?? []), step]);

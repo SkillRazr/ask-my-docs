@@ -9,6 +9,7 @@ export async function saveChunks(
   metadata: Record<string, unknown> = {},
   tenantId = "default"
 ) {
+  if (chunks.length === 0) return;
   const vectors = await embed(chunks); // one API call for many chunks
   for (let i = 0; i < chunks.length; i++) {
     await pool.query(
@@ -32,7 +33,7 @@ export async function replaceDocument(tenantId: string, title: string, text: str
   if (existing.rowCount) return 0;
 
   const chunks = chunkMarkdown(text, title);
-  const vectors = await embed(chunks); // before the transaction: API calls are slow
+  const vectors = chunks.length ? await embed(chunks) : []; // before the transaction: API calls are slow
   const documentId = randomUUID();
   const client = await pool.connect();
   try {
